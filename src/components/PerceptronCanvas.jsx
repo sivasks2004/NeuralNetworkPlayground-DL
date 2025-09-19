@@ -9,7 +9,6 @@ function drawNetwork(ctx, width, height, inputs, weights, activationFunc) {
 
   const inputCount = inputs.length;
   const hiddenCount = weights.hiddenBias.length;
-  const outputCount = 1; // single output node
 
   const paddingX = 100;
   const nodeRadius = 18;
@@ -26,19 +25,23 @@ function drawNetwork(ctx, width, height, inputs, weights, activationFunc) {
   let hiddenActivations = [];
   for (let j = 0; j < hiddenCount; j++) {
     let sum = Number(weights.hiddenBias[j] || 0);
-    for (let i = 0; i < inputCount; i++) sum += inputs[i] * Number(weights.inputToHidden[j][i] || 0);
+    for (let i = 0; i < inputCount; i++) {
+      sum += (Number(inputs[i]) || 0) * (Number(weights.inputToHidden[j][i]) || 0);
+    }
     hiddenActivations[j] = activationFunc(sum);
   }
 
   // === Compute output activation ===
   let outputSum = Number(weights.outputBias || 0);
-  for (let j = 0; j < hiddenCount; j++) outputSum += hiddenActivations[j] * Number(weights.hiddenToOutput[j] || 0);
+  for (let j = 0; j < hiddenCount; j++) {
+    outputSum += hiddenActivations[j] * (Number(weights.hiddenToOutput[j]) || 0);
+  }
   const outputActivation = activationFunc(outputSum);
 
   // === Draw connections: Input → Hidden ===
   for (let i = 0; i < inputCount; i++) {
     for (let j = 0; j < hiddenCount; j++) {
-      const w = Number(weights.inputToHidden[j][i] || 0);
+      const w = Number(weights.inputToHidden[j][i]) || 0;
       ctx.beginPath();
       ctx.moveTo(inputLayerX, inputY[i]);
       ctx.lineTo(hiddenLayerX, hiddenY[j]);
@@ -54,7 +57,7 @@ function drawNetwork(ctx, width, height, inputs, weights, activationFunc) {
 
   // === Draw connections: Hidden → Output ===
   for (let j = 0; j < hiddenCount; j++) {
-    const w = Number(weights.hiddenToOutput[j] || 0);
+    const w = Number(weights.hiddenToOutput[j]) || 0;
     ctx.beginPath();
     ctx.moveTo(hiddenLayerX, hiddenY[j]);
     ctx.lineTo(outputLayerX, outputY[0]);
@@ -71,32 +74,32 @@ function drawNetwork(ctx, width, height, inputs, weights, activationFunc) {
   for (let i = 0; i < inputCount; i++) {
     ctx.beginPath();
     ctx.arc(inputLayerX, inputY[i], nodeRadius, 0, 2 * Math.PI);
-    ctx.fillStyle = "#b3d9ff";
+    ctx.fillStyle = "#b3d9ff"; // light blue
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = "black";
-    ctx.fillText(Number(inputs[i]).toFixed(2), inputLayerX, inputY[i] + 4);
+    ctx.fillText((Number(inputs[i]) || 0).toFixed(2), inputLayerX, inputY[i] + 4);
   }
 
   // === Draw hidden nodes ===
   for (let j = 0; j < hiddenCount; j++) {
     ctx.beginPath();
     ctx.arc(hiddenLayerX, hiddenY[j], nodeRadius, 0, 2 * Math.PI);
-    ctx.fillStyle = "#d5f5e3";
+    ctx.fillStyle = "#d5f5e3"; // light green
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = "black";
-    ctx.fillText(Number(hiddenActivations[j]).toFixed(2), hiddenLayerX, hiddenY[j] + 4);
+    ctx.fillText(hiddenActivations[j].toFixed(2), hiddenLayerX, hiddenY[j] + 4);
   }
 
   // === Draw output node ===
   ctx.beginPath();
   ctx.arc(outputLayerX, outputY[0], nodeRadius, 0, 2 * Math.PI);
-  ctx.fillStyle = "#f9e79f";
+  ctx.fillStyle = "#f9e79f"; // light yellow
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "black";
-  ctx.fillText(Number(outputActivation).toFixed(2), outputLayerX, outputY[0] + 4);
+  ctx.fillText(outputActivation.toFixed(2), outputLayerX, outputY[0] + 4);
 }
 
 // === Canvas Component ===
@@ -115,7 +118,7 @@ export default function PerceptronCanvas({ inputs, weights, activation }) {
       ref={canvasRef}
       width={820}
       height={420}
-      style={{ border: "1px solid #ccc", marginTop: 20 }}
+      style={{ border: "1px solid #ccc", marginTop: 20, borderRadius: 6 }}
     />
   );
 }

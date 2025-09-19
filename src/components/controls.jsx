@@ -24,7 +24,12 @@ export default function Controls({
   return (
     <div style={{ padding: 12 }}>
       <h3>Controls</h3>
-
+      <div style={{ marginTop: 14 }}>
+        <small>
+          Note: Training uses Sigmoid activation. Selecting other activations disables training, but the
+          canvas still shows saved histories and updates outputs dynamically.
+        </small>
+      </div>
       {/* Activation Dropdown */}
       <label style={{ fontWeight: 600, display: "block", marginTop: 8 }}>Activation</label>
       <select value={local.activation} onChange={(e) => updateLocal({ activation: e.target.value })}>
@@ -76,12 +81,7 @@ export default function Controls({
       </div>
 
       {/* Note */}
-      <div style={{ marginTop: 14 }}>
-        <small>
-          Note: Training uses Sigmoid activation. Selecting other activations disables training, but the
-          canvas still shows saved histories and updates outputs dynamically.
-        </small>
-      </div>
+      
     </div>
   );
 }
