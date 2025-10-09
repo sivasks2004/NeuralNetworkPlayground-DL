@@ -1,5 +1,5 @@
 // App.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Controls from "./components/controls";
 import PerceptronCanvas from "./components/PerceptronCanvas";
 import { trainNetwork, forward } from "./PerceptronSimulator";
@@ -13,7 +13,7 @@ const DEFAULT_DATASET = [
   { x: [1, 1], y: 1 },
 ];
 
-// === Initialize empty weights and biases ===
+// Initialize empty weights
 function initEmptyWeights(inputCount = 2, hiddenCount = 4) {
   return {
     inputToHidden: Array.from({ length: hiddenCount }, () =>
@@ -25,66 +25,42 @@ function initEmptyWeights(inputCount = 2, hiddenCount = 4) {
   };
 }
 
-// === Activation functions ===
+// Activation functions
 function sigmoid(x) {
   return 1 / (1 + Math.exp(-x));
 }
-function step(x) {
-  return x >= 0 ? 1 : 0;
-}
-function tanhFunc(x) {
-  return Math.tanh(x);
-}
-function relu(x) {
-  return Math.max(0, x);
-}
-function leakyRelu(x) {
-  return x >= 0 ? x : 0.01 * x;
-}
-function linear(x) {
-  return x;
-}
+function step(x) { return x >= 0 ? 1 : 0; }
+function tanhFunc(x) { return Math.tanh(x); }
+function relu(x) { return Math.max(0, x); }
+function leakyRelu(x) { return x >= 0 ? x : 0.01 * x; }
+function linear(x) { return x; }
 
-// === Derivatives for backprop ===
+// Derivatives
 function derivative(name, x) {
   switch (name) {
-    case "Sigmoid":
-      return sigmoid(x) * (1 - sigmoid(x));
-    case "Tanh":
-      return 1 - Math.pow(Math.tanh(x), 2);
-    case "ReLU":
-      return x > 0 ? 1 : 0;
-    case "LeakyReLU":
-      return x > 0 ? 1 : 0.01;
-    case "Linear":
-      return 1;
-    case "Step":
-      return 0;
-    default:
-      return sigmoid(x) * (1 - sigmoid(x));
+    case "Sigmoid": return sigmoid(x) * (1 - sigmoid(x));
+    case "Tanh": return 1 - Math.pow(Math.tanh(x), 2);
+    case "ReLU": return x > 0 ? 1 : 0;
+    case "LeakyReLU": return x > 0 ? 1 : 0.01;
+    case "Linear": return 1;
+    case "Step": return 0;
+    default: return sigmoid(x) * (1 - sigmoid(x));
   }
 }
 
 function getActivationFunc(name) {
   switch (name) {
-    case "Sigmoid":
-      return sigmoid;
-    case "Step":
-      return step;
-    case "Tanh":
-      return tanhFunc;
-    case "ReLU":
-      return relu;
-    case "LeakyReLU":
-      return leakyRelu;
-    case "Linear":
-      return linear;
-    default:
-      return sigmoid;
+    case "Sigmoid": return sigmoid;
+    case "Step": return step;
+    case "Tanh": return tanhFunc;
+    case "ReLU": return relu;
+    case "LeakyReLU": return leakyRelu;
+    case "Linear": return linear;
+    default: return sigmoid;
   }
 }
 
-// === Validate weights before training ===
+// Validate weights
 function validateWeightsDetailed(weights) {
   for (let j = 0; j < weights.inputToHidden.length; j++) {
     for (let i = 0; i < weights.inputToHidden[j].length; i++) {
@@ -103,17 +79,13 @@ function validateWeightsDetailed(weights) {
     if (v === "" || v === null || isNaN(v))
       return `Hidden → Output weight H${j + 1} → O is missing`;
   }
-  if (
-    weights.outputBias === "" ||
-    weights.outputBias === null ||
-    isNaN(weights.outputBias)
-  )
+  if (weights.outputBias === "" || weights.outputBias === null || isNaN(weights.outputBias))
     return "Output Bias bO is missing";
 
   return true;
 }
 
-// ======================= Weights Editor ==========================
+// ================= Weights Editor =================
 function WeightsEditor({ weights, setWeights, setDisplayWeights }) {
   const handleChange = (path, index, subIndex, value) => {
     const newWeights = JSON.parse(JSON.stringify(weights));
@@ -139,18 +111,15 @@ function WeightsEditor({ weights, setWeights, setDisplayWeights }) {
           <strong>Input → Hidden</strong>
           {weights.inputToHidden.map((row, j) => (
             <div key={j} className="mb-2">
-              H{j + 1}{" "}
+              I → H{j + 1}<sub>w</sub>{" "}
               {row.map((v, i) => (
                 <input
                   key={i}
                   type="number"
                   step="0.1"
                   value={v}
-                  onChange={(e) =>
-                    handleChange("inputToHidden", j, i, e.target.value)
-                  }
-                  className={`form-control d-inline-block me-2 ${v === "" ? "border-danger" : ""
-                    }`}
+                  onChange={(e) => handleChange("inputToHidden", j, i, e.target.value)}
+                  className={`form-control d-inline-block me-2 ${v === "" ? "border-danger" : ""}`}
                   style={{ width: 80 }}
                 />
               ))}
@@ -168,11 +137,8 @@ function WeightsEditor({ weights, setWeights, setDisplayWeights }) {
                 type="number"
                 step="0.1"
                 value={v}
-                onChange={(e) =>
-                  handleChange("hiddenBias", j, null, e.target.value)
-                }
-                className={`form-control d-inline-block me-2 ${v === "" ? "border-danger" : ""
-                  }`}
+                onChange={(e) => handleChange("hiddenBias", j, null, e.target.value)}
+                className={`form-control d-inline-block me-2 ${v === "" ? "border-danger" : ""}`}
                 style={{ width: 70 }}
               />
             </div>
@@ -184,16 +150,13 @@ function WeightsEditor({ weights, setWeights, setDisplayWeights }) {
           <strong>Hidden → Output</strong>
           {weights.hiddenToOutput.map((v, j) => (
             <div key={j} className="mb-2">
-              H{j + 1} → O{" "}
+              H{j + 1}<sub>w</sub> → O{" "}
               <input
                 type="number"
                 step="0.1"
                 value={v}
-                onChange={(e) =>
-                  handleChange("hiddenToOutput", j, null, e.target.value)
-                }
-                className={`form-control d-inline-block me-2 ${v === "" ? "border-danger" : ""
-                  }`}
+                onChange={(e) => handleChange("hiddenToOutput", j, null, e.target.value)}
+                className={`form-control d-inline-block me-2 ${v === "" ? "border-danger" : ""}`}
                 style={{ width: 80 }}
               />
             </div>
@@ -204,18 +167,13 @@ function WeightsEditor({ weights, setWeights, setDisplayWeights }) {
         <div>
           <strong>Output Bias</strong>
           <div className="mt-2 d-flex align-items-center">
-            <label className="me-2 mb-0">
-              b<sub>O</sub>
-            </label>
+            <label className="me-2 mb-0">b<sub>O</sub></label>
             <input
               type="number"
               step="0.1"
               value={weights.outputBias}
-              onChange={(e) =>
-                handleChange("outputBias", null, null, e.target.value)
-              }
-              className={`form-control ${weights.outputBias === "" ? "border-danger" : ""
-                }`}
+              onChange={(e) => handleChange("outputBias", null, null, e.target.value)}
+              className={`form-control ${weights.outputBias === "" ? "border-danger" : ""}`}
               style={{ width: 80 }}
             />
           </div>
@@ -225,25 +183,21 @@ function WeightsEditor({ weights, setWeights, setDisplayWeights }) {
   );
 }
 
-// ========================= Main App =============================
+// ================= Main App =================
 export default function App() {
-  const [config, setConfig] = useState({
-    activation: "Sigmoid",
-    lr: 0.3,
-    epochs: 15,
-  });
+  const [config, setConfig] = useState({ activation: "Sigmoid", lr: 0.3, epochs: 15 });
   const [weights, setWeights] = useState(() => initEmptyWeights(2, 4));
   const [displayWeights, setDisplayWeights] = useState(weights);
   const [history, setHistory] = useState([]);
-  const [finalOutput, setFinalOutput] = useState(null); // single output for selected input
+  const [finalOutput, setFinalOutput] = useState(null);
   const [epoch, setEpoch] = useState(0);
   const [training, setTraining] = useState(false);
   const [loss, setLoss] = useState(null);
-
-  // Selected input combination (dropdown)
   const [selectedInput, setSelectedInput] = useState([0, 0]);
+  const [hasTrained, setHasTrained] = useState(false);
 
-  // Helper: compute mean squared error
+  const intervalRef = useRef(null);
+
   const computeLoss = (dataset, weights, actFunc) => {
     let total = 0;
     for (const sample of dataset) {
@@ -253,178 +207,125 @@ export default function App() {
     return total / dataset.length;
   };
 
-  // Train step-by-step with live updates
-  
+  // ========= TRAIN =========
   const onTrain = () => {
     const validation = validateWeightsDetailed(weights);
-    if (validation !== true) {
-      alert(`Cannot train! ${validation}`);
-      return;
-    }
+    if (validation !== true) { alert(`Cannot train! ${validation}`); return; }
+    if (config.activation !== "Sigmoid") { alert("Live training is only implemented for Sigmoid."); return; }
 
     const wClone = JSON.parse(JSON.stringify(weights));
-    const actFunc = getActivationFunc(config.activation);
-
-    if (config.activation !== "Sigmoid") {
-      alert("Live training is only implemented for Sigmoid in this demo.");
-      return;
-    }
-
-    setHistory([wClone]);
-    setEpoch(0);
-    setTraining(true);
-    setLoss(null);
+    setHistory([wClone]); setEpoch(0); setTraining(true); setLoss(null); setHasTrained(true);
 
     let currentWeights = JSON.parse(JSON.stringify(wClone));
     let epochCount = 0;
+    if (intervalRef.current) clearInterval(intervalRef.current);
 
-    const timer = setInterval(() => {
+    intervalRef.current = setInterval(() => {
       if (epochCount >= config.epochs) {
-        clearInterval(timer);
-        setTraining(false);
+        clearInterval(intervalRef.current); intervalRef.current = null; setTraining(false);
+        // Final output & loss after last epoch
+        try { const f = forward(selectedInput, currentWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+        catch { setFinalOutput(null); }
+        const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights, sigmoid);
+        setLoss(Number(currentLoss.toFixed(4)));
         return;
       }
 
-      // one epoch of training
-      const hist = trainNetwork(
-        currentWeights,
-        DEFAULT_DATASET,
-        1, // train only 1 epoch at a time
-        config.lr,
-        sigmoid,
-        (x) => derivative("Sigmoid", x)
-      );
-
+      const hist = trainNetwork(currentWeights, DEFAULT_DATASET, 1, config.lr, sigmoid, x => derivative("Sigmoid", x));
       currentWeights = hist[hist.length - 1];
       epochCount++;
 
-      // Update states
-      setHistory((prev) => [...prev, currentWeights]);
+      setHistory(prev => [...prev, currentWeights]);
       setWeights(JSON.parse(JSON.stringify(currentWeights)));
       setDisplayWeights(currentWeights);
       setEpoch(epochCount);
 
-      // Compute output only for selected input
-      try {
-        const f = forward(selectedInput, currentWeights, actFunc);
-        setFinalOutput(Number(f.outA.toFixed(3)));
-      } catch (err) {
-        setFinalOutput(null);
-      }
-
-      // Compute loss live
-      const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights, actFunc);
+      // Live output & loss
+      try { const f = forward(selectedInput, currentWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+      catch { setFinalOutput(null); }
+      const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights, sigmoid);
       setLoss(Number(currentLoss.toFixed(4)));
-    }, 500); // 500ms delay for live update
+    }, 500);
   };
-
-  function onResetWeights() {
-    const w = initEmptyWeights(2, 4);
-    setWeights(w);
-    setDisplayWeights(w);
-    setHistory([]);
-    setFinalOutput(null);
-    setEpoch(0);
-    setTraining(false);
-    setLoss(null);
-  }
-
-  // Recompute single output when displayWeights or selectedInput change (when not training)
-  // Recompute single output only if training has started or after at least 1 history step
-useEffect(() => {
-  const actFunc = getActivationFunc(config.activation);
-
-  // Only compute output if history exists
-  if (!training && history.length > 0) {
-    const valid = validateWeightsDetailed(displayWeights) === true;
-    if (valid) {
-      try {
-        const f = forward(selectedInput, displayWeights, actFunc);
-        setFinalOutput(Number(f.outA.toFixed(3)));
-        const currentLoss = computeLoss(DEFAULT_DATASET, displayWeights, actFunc);
-        setLoss(Number(currentLoss.toFixed(4)));
-      } catch (err) {
-        setFinalOutput(null);
-      }
-    } else {
-      setFinalOutput(null);
-      setLoss(null);
-    }
-  } else if (!training && history.length === 0) {
-    // If no training has occurred, hide output
-    setFinalOutput(null);
-    setLoss(null);
-  }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [displayWeights, selectedInput, config.activation, training, history]);
-
-  // Add these inside the App component, before the return statement
 
   const onPlay = () => {
-    if (!training) {
-      onTrain(); // Start training if not already started
-    }
-  };
+    if (training || epoch >= config.epochs) return;
+    let currentWeights = JSON.parse(JSON.stringify(weights));
+    let epochCount = epoch;
+    setTraining(true);
 
-  const onPause = () => {
-    // Pausing live training: simply stop the interval
-    // We'll need a ref to store the interval ID
-    if (training) {
-      setTraining(false);
-    }
-  };
+    if (intervalRef.current) clearInterval(intervalRef.current);
 
-  const onStep = () => {
-    // Perform one epoch step manually
-    if (!training) {
-      const validation = validateWeightsDetailed(weights);
-      if (validation !== true) {
-        alert(`Cannot step! ${validation}`);
+    intervalRef.current = setInterval(() => {
+      if (epochCount >= config.epochs) {
+        clearInterval(intervalRef.current); intervalRef.current = null; setTraining(false);
+        try { const f = forward(selectedInput, currentWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+        catch { setFinalOutput(null); }
+        const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights, sigmoid);
+        setLoss(Number(currentLoss.toFixed(4)));
         return;
       }
 
-      const actFunc = getActivationFunc(config.activation);
+      const hist = trainNetwork(currentWeights, DEFAULT_DATASET, 1, config.lr, sigmoid, x => derivative("Sigmoid", x));
+      currentWeights = hist[hist.length - 1];
+      epochCount++;
+
+      setHistory(prev => [...prev, currentWeights]);
+      setWeights(JSON.parse(JSON.stringify(currentWeights)));
+      setDisplayWeights(currentWeights);
+      setEpoch(epochCount);
+
+      try { const f = forward(selectedInput, currentWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+      catch { setFinalOutput(null); }
+      const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights, sigmoid);
+      setLoss(Number(currentLoss.toFixed(4)));
+    }, 500);
+  };
+
+  const onPause = () => { if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; } setTraining(false); };
+  const onResetWeights = () => {
+    const w = initEmptyWeights(2, 4);
+    setWeights(w); setDisplayWeights(w); setHistory([]); setFinalOutput(null); setEpoch(0); setTraining(false); setLoss(null); setHasTrained(false);
+    if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
+  };
+
+  const onStep = () => {
+    if (!training) {
+      const validation = validateWeightsDetailed(weights);
+      if (validation !== true) { alert(`Cannot step! ${validation}`); return; }
+
       const wClone = JSON.parse(JSON.stringify(weights));
-
-      // Train only 1 epoch
-      const hist = trainNetwork(
-        wClone,
-        DEFAULT_DATASET,
-        1,
-        config.lr,
-        sigmoid,
-        (x) => derivative("Sigmoid", x)
-      );
+      const hist = trainNetwork(wClone, DEFAULT_DATASET, 1, config.lr, sigmoid, x => derivative("Sigmoid", x));
       const newWeights = hist[hist.length - 1];
-
       setWeights(JSON.parse(JSON.stringify(newWeights)));
       setDisplayWeights(newWeights);
-      setHistory((prev) => [...prev, newWeights]);
-      setEpoch((prev) => prev + 1);
+      setHistory(prev => [...prev, newWeights]);
+      setEpoch(prev => prev + 1);
 
-      // Compute output for selected input
-      try {
-        const f = forward(selectedInput, newWeights, actFunc);
-        setFinalOutput(Number(f.outA.toFixed(3)));
-      } catch (err) {
-        setFinalOutput(null);
-      }
-
-      // Compute loss
-      const currentLoss = computeLoss(DEFAULT_DATASET, newWeights, actFunc);
+      try { const f = forward(selectedInput, newWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+      catch { setFinalOutput(null); }
+      const currentLoss = computeLoss(DEFAULT_DATASET, newWeights, sigmoid);
       setLoss(Number(currentLoss.toFixed(4)));
     }
   };
 
+  // recompute output when input/weights change, only if training is not active
+  useEffect(() => {
+    if (!training && hasTrained && validateWeightsDetailed(displayWeights) === true) {
+      try { const f = forward(selectedInput, displayWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+      catch { setFinalOutput(null); }
+      const currentLoss = computeLoss(DEFAULT_DATASET, displayWeights, sigmoid);
+      setLoss(Number(currentLoss.toFixed(4)));
+    }
+  }, [displayWeights, selectedInput, training, hasTrained]);
+
   return (
     <div className="container py-3">
-      {/* Header */}
       <header className="text-center mb-4">
         <h1 className="mb-1">Neural Network Playground</h1>
         <p className="text-muted">Interactive visualization of neural networks</p>
       </header>
 
-      {/* Controls + Weights Editor */}
       <div className="row mb-4">
         <div className="col-md-5 bg-light p-3 rounded shadow-sm">
           <Controls
@@ -438,11 +339,7 @@ useEffect(() => {
             animPlaying={training}
           />
 
-          {/* Note + Dropdown placed below the note, inside Controls column */}
           <div className="mt-3">
-            <small className="text-muted d-block mb-2">
-              Note: select which input combination to test the network with.
-            </small>
             <label className="form-label fw-bold">Select Input Combination</label>
             <select
               className="form-select"
@@ -458,15 +355,10 @@ useEffect(() => {
         </div>
 
         <div className="col-md-7 bg-light p-3 rounded shadow-sm">
-          <WeightsEditor
-            weights={weights}
-            setWeights={setWeights}
-            setDisplayWeights={setDisplayWeights}
-          />
+          <WeightsEditor weights={weights} setWeights={setWeights} setDisplayWeights={setDisplayWeights} />
         </div>
       </div>
 
-      {/* Neural Network + Outputs */}
       <div className="row mb-4">
         <div className="col-md-7 bg-white p-3 rounded shadow-sm">
           <PerceptronCanvas
@@ -482,17 +374,13 @@ useEffect(() => {
           {finalOutput === null ? (
             <p className="text-muted">Press Train to see output</p>
           ) : (
-            <div>
-              [{selectedInput.join(", ")}] → {finalOutput}
-            </div>
+            <div>[{selectedInput.join(", ")}] → {finalOutput}</div>
           )}
           <div className="mt-3">
-            <strong>Epoch Progress:</strong> {epoch}/{config.epochs}
-            {training && <span className="text-success ms-2">(Training...)</span>}
+            <strong>Epoch Progress:</strong> {epoch}/{config.epochs} {training && <span className="text-success ms-2">(Training...)</span>}
           </div>
           <div className="mt-2">
-            <strong>Loss:</strong>{" "}
-            {loss !== null ? loss : <span className="text-muted">Not computed yet</span>}
+            <strong>Loss:</strong> {loss !== null ? loss : <span className="text-muted">Not computed yet</span>}
           </div>
         </div>
       </div>
