@@ -10,7 +10,8 @@ An interactive web application for visualizing and training neural networks. Bui
 - **Pre-trained Sample Weights** ✨ - Start with a working solution to understand trained networks
 - **Interactive Neural Network Visualization** - See your network's structure and activations in real-time
 - **Manual Weight Editing** - Fine-tune weights and biases manually
-- **Multiple Activation Functions** - Sigmoid, ReLU, Tanh, Leaky ReLU, Step, and Linear
+- **Multiple Activation Functions** - Train with Sigmoid, ReLU, Tanh, Leaky ReLU, Step, and Linear ⚡
+- **Full Backpropagation Support** - All activation functions work with training, not just visualization!
 - **Live Training Animation** - Watch the network learn step-by-step
 - **Backpropagation Visualization** 🧠 - See the 4-step learning process in action
 - **Gradient Flow Display** - Understand how gradients propagate backwards
@@ -53,14 +54,22 @@ Visit **http://localhost:8080**
 3. **Train from Scratch** 🎲
    - Click "Load Random Weights" button
    - See the high initial loss
+   - **Select any activation function** (Sigmoid, ReLU, Tanh, etc.)
    - Click "Train" and watch the network learn!
    - Observe loss decreasing and predictions improving
 
 4. **Experiment Manually** ⚙️
    - Click "Clear All Weights"
    - Fill in weights manually
+   - **Try different activation functions** to see how they behave
    - See immediate effects on predictions
    - Learn how each weight affects the output
+
+5. **Compare Activation Functions** 🔬
+   - Load sample weights and switch between activations
+   - Train from random weights with ReLU vs Sigmoid
+   - Observe different convergence speeds and patterns
+   - Learn which activations work best for different problems
 
 ### Local Development
 
@@ -102,6 +111,31 @@ If you aren't satisfied with the build tool and configuration choices, you can `
 Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
 
 You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+
+## 🧮 Activation Functions
+
+All activation functions are **fully supported for training**, not just visualization!
+
+### Available Activations
+
+| Function | Formula | Best For | Training Support |
+|----------|---------|----------|------------------|
+| **Sigmoid** | σ(x) = 1/(1+e^(-x)) | Binary classification, smooth gradients | ✅ Full |
+| **Tanh** | tanh(x) = (e^x - e^(-x))/(e^x + e^(-x)) | Zero-centered outputs, faster convergence | ✅ Full |
+| **ReLU** | ReLU(x) = max(0, x) | Deep networks, computational efficiency | ✅ Full |
+| **Leaky ReLU** | x if x>0, else 0.01x | Preventing dying ReLU | ✅ Full |
+| **Step** | 1 if x≥0, else 0 | Understanding perceptrons | ✅ Full (slow) |
+| **Linear** | f(x) = x | Regression, output layers | ✅ Full |
+
+### Training Tips by Activation
+
+- **Sigmoid/Tanh**: Default learning rate (0.3) works well
+- **ReLU**: Try lower learning rate (0.1-0.2) to prevent dying neurons
+- **Leaky ReLU**: Similar to ReLU, good gradient flow
+- **Step**: Very slow convergence due to near-zero gradients
+- **Linear**: May not converge for non-linear problems (AND, XOR)
+
+📖 See [MULTI_ACTIVATION_SUPPORT.md](./MULTI_ACTIVATION_SUPPORT.md) for detailed technical information.
 
 ## Learn More
 

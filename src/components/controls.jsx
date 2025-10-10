@@ -29,9 +29,9 @@ export default function Controls({
       </h3>
       
       <div className="info-banner">
-        <span className="info-icon">ℹ️</span>
+        <span className="info-icon">✨</span>
         <small>
-          Training uses Sigmoid activation. Other activations are for visualization only.
+          All activation functions fully supported for training! Try ReLU, Tanh, Sigmoid, and more.
         </small>
       </div>
 
@@ -91,11 +91,7 @@ export default function Controls({
       <div className="button-grid">
         <button
           className="btn btn-primary btn-train"
-          onClick={() => {
-            if (local.activation !== "Sigmoid") {
-              alert("Training only works with Sigmoid activation. Switch to Sigmoid to train.");
-            } else onTrain();
-          }}
+          onClick={onTrain}
           disabled={animPlaying}
         >
           <span className="btn-icon">🚀</span>
