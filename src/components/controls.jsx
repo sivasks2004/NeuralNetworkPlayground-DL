@@ -1,5 +1,6 @@
 // Controls.jsx
 import React, { useState } from "react";
+import "./controls.css";
 
 export default function Controls({
   config,
@@ -22,66 +23,122 @@ export default function Controls({
   const activations = ["Sigmoid", "Step", "Tanh", "ReLU", "LeakyReLU", "Linear"];
 
   return (
-    <div style={{ padding: 12 }}>
-      <h3>Controls</h3>
-      <div style={{ marginTop: 14 }}>
+    <div className="controls-container">
+      <h3 className="controls-title">
+        <span className="icon">⚙️</span> Training Controls
+      </h3>
+      
+      <div className="info-banner">
+        <span className="info-icon">ℹ️</span>
         <small>
-          Note: Training uses Sigmoid activation. Selecting other activations disables training, but the
-          canvas still shows saved histories and updates outputs dynamically.
+          Training uses Sigmoid activation. Other activations are for visualization only.
         </small>
       </div>
+
       {/* Activation Dropdown */}
-      <label style={{ fontWeight: 600, display: "block", marginTop: 8 }}>Activation</label>
-      <select value={local.activation} onChange={(e) => updateLocal({ activation: e.target.value })}>
-        {activations.map((act) => (
-          <option key={act}>{act}</option>
-        ))}
-      </select>
+      <div className="control-group">
+        <label className="control-label">
+          <span className="label-icon">🧠</span>
+          Activation Function
+        </label>
+        <select 
+          className="control-select" 
+          value={local.activation} 
+          onChange={(e) => updateLocal({ activation: e.target.value })}
+        >
+          {activations.map((act) => (
+            <option key={act} value={act}>{act}</option>
+          ))}
+        </select>
+      </div>
 
       {/* Learning Rate */}
-      <label style={{ fontWeight: 600, display: "block", marginTop: 8 }}>Learning Rate</label>
-      <input
-        type="number"
-        step="0.01"
-        value={local.lr}
-        onChange={(e) => updateLocal({ lr: Number(e.target.value) })}
-      />
+      <div className="control-group">
+        <label className="control-label">
+          <span className="label-icon">📈</span>
+          Learning Rate
+        </label>
+        <input
+          className="control-input"
+          type="number"
+          step="0.01"
+          min="0.01"
+          max="1"
+          value={local.lr}
+          onChange={(e) => updateLocal({ lr: Number(e.target.value) })}
+        />
+        <div className="value-indicator">{local.lr}</div>
+      </div>
 
       {/* Epochs */}
-      <label style={{ fontWeight: 600, display: "block", marginTop: 8 }}>Epochs</label>
-      <input
-        type="number"
-        value={local.epochs}
-        onChange={(e) => updateLocal({ epochs: Number(e.target.value) })}
-      />
+      <div className="control-group">
+        <label className="control-label">
+          <span className="label-icon">🔄</span>
+          Epochs
+        </label>
+        <input
+          className="control-input"
+          type="number"
+          min="1"
+          max="1000"
+          value={local.epochs}
+          onChange={(e) => updateLocal({ epochs: Number(e.target.value) })}
+        />
+        <div className="value-indicator">{local.epochs} iterations</div>
+      </div>
 
-      {/* Buttons */}
-      <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
+      {/* Action Buttons */}
+      <div className="button-grid">
         <button
+          className="btn btn-primary btn-train"
           onClick={() => {
             if (local.activation !== "Sigmoid") {
               alert("Training only works with Sigmoid activation. Switch to Sigmoid to train.");
             } else onTrain();
           }}
+          disabled={animPlaying}
         >
+          <span className="btn-icon">🚀</span>
           Train
         </button>
-        <button onClick={() => onPlay()} disabled={animPlaying}>
-          Play ▶
+        
+        <button 
+          className="btn btn-success btn-play" 
+          onClick={() => onPlay()} 
+          disabled={animPlaying}
+        >
+          <span className="btn-icon">▶️</span>
+          Play
         </button>
-        <button onClick={() => onPause()} disabled={!animPlaying}>
-          Pause ⏸
+        
+        <button 
+          className="btn btn-warning btn-pause" 
+          onClick={() => onPause()} 
+          disabled={!animPlaying}
+        >
+          <span className="btn-icon">⏸️</span>
+          Pause
         </button>
-        <button onClick={() => onStep()}>Step ⏭</button>
+        
+        <button 
+          className="btn btn-info btn-step" 
+          onClick={() => onStep()}
+          disabled={animPlaying}
+        >
+          <span className="btn-icon">⏭️</span>
+          Step
+        </button>
       </div>
 
-      {/* Reset */}
-      <div style={{ marginTop: 12 }}>
-        <button onClick={() => onResetWeights()}>Reset Weights</button>
-      </div>
-
-      {/* Note */}
-      
+      {/* Reset Button */}
+      <button 
+        className="btn btn-danger btn-reset" 
+        onClick={() => onResetWeights()}
+      >
+        <span className="btn-icon">🔄</span>
+        Reset Weights
+      </button>
     </div>
   );
 }
+

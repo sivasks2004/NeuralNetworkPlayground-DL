@@ -7,12 +7,16 @@ An interactive web application for visualizing and training neural networks. Bui
 
 ## 🌟 Features
 
+- **Pre-trained Sample Weights** ✨ - Start with a working solution to understand trained networks
 - **Interactive Neural Network Visualization** - See your network's structure and activations in real-time
 - **Manual Weight Editing** - Fine-tune weights and biases manually
 - **Multiple Activation Functions** - Sigmoid, ReLU, Tanh, Leaky ReLU, Step, and Linear
 - **Live Training Animation** - Watch the network learn step-by-step
+- **Backpropagation Visualization** 🧠 - See the 4-step learning process in action
+- **Gradient Flow Display** - Understand how gradients propagate backwards
 - **Adjustable Hyperparameters** - Control learning rate and epochs
 - **Loss Tracking** - Monitor training progress with MSE loss
+- **Three Weight Modes** - Sample (pre-trained), Random, or Empty weights
 
 ## 🚀 Quick Start
 
@@ -30,6 +34,33 @@ docker run -d -p 8080:80 ghcr.io/sivasks2004/neuralnetworkplayground-dl:latest
 Visit **http://localhost:8080**
 
 📚 See [README.Docker.md](./README.Docker.md) for detailed Docker documentation.
+
+## 🎓 Quick Start Guide
+
+### First Time Users - Start Here!
+
+1. **Explore the Pre-trained Network** ✨
+   - The app loads with **sample pre-trained weights** solving the AND gate
+   - Try all 4 input combinations: [0,0], [0,1], [1,0], [1,1]
+   - See how a trained network produces correct outputs
+   - Notice the very low loss value (~0.0001)
+
+2. **Understand Backpropagation** 🧠
+   - Scroll down to see the "Backpropagation Process" visualization
+   - Learn the 4 steps: Forward → Error → Backward → Update
+   - Click "Show Details" in Gradient Flow for deep dive
+
+3. **Train from Scratch** 🎲
+   - Click "Load Random Weights" button
+   - See the high initial loss
+   - Click "Train" and watch the network learn!
+   - Observe loss decreasing and predictions improving
+
+4. **Experiment Manually** ⚙️
+   - Click "Clear All Weights"
+   - Fill in weights manually
+   - See immediate effects on predictions
+   - Learn how each weight affects the output
 
 ### Local Development
 
