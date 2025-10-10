@@ -1,4 +1,34 @@
-# Getting Started with Create React App
+# Neural Network Playground
+
+An interactive web application for visualizing and training neural networks. Built with React, this playground allows you to experiment with different network configurations, activation functions, and training parameters in real-time.
+
+## 🌟 Features
+
+- **Interactive Neural Network Visualization** - See your network's structure and activations in real-time
+- **Manual Weight Editing** - Fine-tune weights and biases manually
+- **Multiple Activation Functions** - Sigmoid, ReLU, Tanh, Leaky ReLU, Step, and Linear
+- **Live Training Animation** - Watch the network learn step-by-step
+- **Adjustable Hyperparameters** - Control learning rate and epochs
+- **Loss Tracking** - Monitor training progress with MSE loss
+
+## 🚀 Quick Start
+
+### Using Docker (Recommended)
+
+```bash
+# Using Docker Compose
+docker-compose up -d
+
+# Or using Docker CLI
+docker pull ghcr.io/sivasks2004/neuralnetworkplayground-dl:latest
+docker run -d -p 8080:80 ghcr.io/sivasks2004/neuralnetworkplayground-dl:latest
+```
+
+Visit **http://localhost:8080**
+
+📚 See [README.Docker.md](./README.Docker.md) for detailed Docker documentation.
+
+### Local Development
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
@@ -68,3 +98,47 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+
+## 🐳 Docker Deployment
+
+This application is fully containerized and automatically published to GitHub Container Registry.
+
+### Quick Deploy with Docker
+
+```bash
+# Pull and run the latest image
+docker pull ghcr.io/sivasks2004/neuralnetworkplayground-dl:latest
+docker run -d -p 8080:80 ghcr.io/sivasks2004/neuralnetworkplayground-dl:latest
+```
+
+### Available Tags
+
+- `latest` - Latest stable build
+- `main` - Latest from main branch
+- `v*` - Semantic versions (e.g., v1.0.0)
+
+For complete Docker documentation, see [README.Docker.md](./README.Docker.md)
+
+## 📦 GitHub Packages
+
+Docker images are automatically built and published to GitHub Container Registry on every push to main:
+
+- **Registry**: `ghcr.io`
+- **Image**: `ghcr.io/sivasks2004/neuralnetworkplayground-dl`
+
+## 🛠️ Tech Stack
+
+- **Frontend**: React 19
+- **UI Framework**: Bootstrap 5
+- **Visualization**: Custom Canvas API
+- **Charts**: Recharts
+- **Build Tool**: Create React App
+- **Container**: Docker + Nginx Alpine
+
+## 📄 License
+
+ISC
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome!
