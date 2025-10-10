@@ -49,9 +49,8 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/sivasks2004/NeuralNetworkPlayground-DL/issues"
-  },
-  "homepage": "https://github.com/sivasks2004/NeuralNetworkPlayground-DL#readme"
+  }
 }

@@ -1,8 +1,8 @@
 // App.jsx
 import React, { useState, useEffect, useRef } from "react";
-import Controls from "./components/controls";
-import PerceptronCanvas from "./components/PerceptronCanvas";
-import { trainNetwork, forward } from "./PerceptronSimulator";
+import Controls from "./components/controls.jsx";
+import PerceptronCanvas from "./components/PerceptronCanvas.jsx";
+import { trainNetwork, forward } from "./PerceptronSimulator.js";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 // Default small dataset (AND)
@@ -34,19 +34,6 @@ function tanhFunc(x) { return Math.tanh(x); }
 function relu(x) { return Math.max(0, x); }
 function leakyRelu(x) { return x >= 0 ? x : 0.01 * x; }
 function linear(x) { return x; }
-
-// Derivatives
-function derivative(name, x) {
-  switch (name) {
-    case "Sigmoid": return sigmoid(x) * (1 - sigmoid(x));
-    case "Tanh": return 1 - Math.pow(Math.tanh(x), 2);
-    case "ReLU": return x > 0 ? 1 : 0;
-    case "LeakyReLU": return x > 0 ? 1 : 0.01;
-    case "Linear": return 1;
-    case "Step": return 0;
-    default: return sigmoid(x) * (1 - sigmoid(x));
-  }
-}
 
 function getActivationFunc(name) {
   switch (name) {
@@ -188,7 +175,6 @@ export default function App() {
   const [config, setConfig] = useState({ activation: "Sigmoid", lr: 0.3, epochs: 15 });
   const [weights, setWeights] = useState(() => initEmptyWeights(2, 4));
   const [displayWeights, setDisplayWeights] = useState(weights);
-  const [history, setHistory] = useState([]);
   const [finalOutput, setFinalOutput] = useState(null);
   const [epoch, setEpoch] = useState(0);
   const [training, setTraining] = useState(false);
@@ -198,10 +184,10 @@ export default function App() {
 
   const intervalRef = useRef(null);
 
-  const computeLoss = (dataset, weights, actFunc) => {
+  const computeLoss = (dataset, weights) => {
     let total = 0;
     for (const sample of dataset) {
-      const f = forward(sample.x, weights, actFunc);
+      const f = forward(sample.x, weights);
       total += Math.pow(sample.y - f.outA, 2);
     }
     return total / dataset.length;
@@ -214,7 +200,7 @@ export default function App() {
     if (config.activation !== "Sigmoid") { alert("Live training is only implemented for Sigmoid."); return; }
 
     const wClone = JSON.parse(JSON.stringify(weights));
-    setHistory([wClone]); setEpoch(0); setTraining(true); setLoss(null); setHasTrained(true);
+    setEpoch(0); setTraining(true); setLoss(null); setHasTrained(true);
 
     let currentWeights = JSON.parse(JSON.stringify(wClone));
     let epochCount = 0;
@@ -224,26 +210,25 @@ export default function App() {
       if (epochCount >= config.epochs) {
         clearInterval(intervalRef.current); intervalRef.current = null; setTraining(false);
         // Final output & loss after last epoch
-        try { const f = forward(selectedInput, currentWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+        try { const f = forward(selectedInput, currentWeights); setFinalOutput(Number(f.outA.toFixed(3))); }
         catch { setFinalOutput(null); }
-        const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights, sigmoid);
+        const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights);
         setLoss(Number(currentLoss.toFixed(4)));
         return;
       }
 
-      const hist = trainNetwork(currentWeights, DEFAULT_DATASET, 1, config.lr, sigmoid, x => derivative("Sigmoid", x));
+      const hist = trainNetwork(currentWeights, DEFAULT_DATASET, 1, config.lr);
       currentWeights = hist[hist.length - 1];
       epochCount++;
 
-      setHistory(prev => [...prev, currentWeights]);
       setWeights(JSON.parse(JSON.stringify(currentWeights)));
       setDisplayWeights(currentWeights);
       setEpoch(epochCount);
 
       // Live output & loss
-      try { const f = forward(selectedInput, currentWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+      try { const f = forward(selectedInput, currentWeights); setFinalOutput(Number(f.outA.toFixed(3))); }
       catch { setFinalOutput(null); }
-      const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights, sigmoid);
+      const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights);
       setLoss(Number(currentLoss.toFixed(4)));
     }, 500);
   };
@@ -259,25 +244,24 @@ export default function App() {
     intervalRef.current = setInterval(() => {
       if (epochCount >= config.epochs) {
         clearInterval(intervalRef.current); intervalRef.current = null; setTraining(false);
-        try { const f = forward(selectedInput, currentWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+        try { const f = forward(selectedInput, currentWeights); setFinalOutput(Number(f.outA.toFixed(3))); }
         catch { setFinalOutput(null); }
-        const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights, sigmoid);
+        const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights);
         setLoss(Number(currentLoss.toFixed(4)));
         return;
       }
 
-      const hist = trainNetwork(currentWeights, DEFAULT_DATASET, 1, config.lr, sigmoid, x => derivative("Sigmoid", x));
+      const hist = trainNetwork(currentWeights, DEFAULT_DATASET, 1, config.lr);
       currentWeights = hist[hist.length - 1];
       epochCount++;
 
-      setHistory(prev => [...prev, currentWeights]);
       setWeights(JSON.parse(JSON.stringify(currentWeights)));
       setDisplayWeights(currentWeights);
       setEpoch(epochCount);
 
-      try { const f = forward(selectedInput, currentWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+      try { const f = forward(selectedInput, currentWeights); setFinalOutput(Number(f.outA.toFixed(3))); }
       catch { setFinalOutput(null); }
-      const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights, sigmoid);
+      const currentLoss = computeLoss(DEFAULT_DATASET, currentWeights);
       setLoss(Number(currentLoss.toFixed(4)));
     }, 500);
   };
@@ -285,7 +269,7 @@ export default function App() {
   const onPause = () => { if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; } setTraining(false); };
   const onResetWeights = () => {
     const w = initEmptyWeights(2, 4);
-    setWeights(w); setDisplayWeights(w); setHistory([]); setFinalOutput(null); setEpoch(0); setTraining(false); setLoss(null); setHasTrained(false);
+    setWeights(w); setDisplayWeights(w); setFinalOutput(null); setEpoch(0); setTraining(false); setLoss(null); setHasTrained(false);
     if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
   };
 
@@ -295,16 +279,15 @@ export default function App() {
       if (validation !== true) { alert(`Cannot step! ${validation}`); return; }
 
       const wClone = JSON.parse(JSON.stringify(weights));
-      const hist = trainNetwork(wClone, DEFAULT_DATASET, 1, config.lr, sigmoid, x => derivative("Sigmoid", x));
+      const hist = trainNetwork(wClone, DEFAULT_DATASET, 1, config.lr);
       const newWeights = hist[hist.length - 1];
       setWeights(JSON.parse(JSON.stringify(newWeights)));
       setDisplayWeights(newWeights);
-      setHistory(prev => [...prev, newWeights]);
       setEpoch(prev => prev + 1);
 
-      try { const f = forward(selectedInput, newWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+      try { const f = forward(selectedInput, newWeights); setFinalOutput(Number(f.outA.toFixed(3))); }
       catch { setFinalOutput(null); }
-      const currentLoss = computeLoss(DEFAULT_DATASET, newWeights, sigmoid);
+      const currentLoss = computeLoss(DEFAULT_DATASET, newWeights);
       setLoss(Number(currentLoss.toFixed(4)));
     }
   };
@@ -312,9 +295,9 @@ export default function App() {
   // recompute output when input/weights change, only if training is not active
   useEffect(() => {
     if (!training && hasTrained && validateWeightsDetailed(displayWeights) === true) {
-      try { const f = forward(selectedInput, displayWeights, sigmoid); setFinalOutput(Number(f.outA.toFixed(3))); }
+      try { const f = forward(selectedInput, displayWeights); setFinalOutput(Number(f.outA.toFixed(3))); }
       catch { setFinalOutput(null); }
-      const currentLoss = computeLoss(DEFAULT_DATASET, displayWeights, sigmoid);
+      const currentLoss = computeLoss(DEFAULT_DATASET, displayWeights);
       setLoss(Number(currentLoss.toFixed(4)));
     }
   }, [displayWeights, selectedInput, training, hasTrained]);
